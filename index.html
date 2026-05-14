@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Complete Grade 4 Entrance Examination</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap');
+        body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+        .option-card { transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); }
+        .option-card:hover:not(.disabled) { transform: translateX(6px); border-color: #3b82f6; background-color: #eff6ff; }
+        .correct-ans { border-color: #10b981 !important; background-color: #ecfdf5 !important; }
+        .incorrect-ans { border-color: #ef4444 !important; background-color: #fef2f2 !important; }
+        .disabled { cursor: not-allowed; pointer-events: none; }
+        
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade { animation: fadeIn 0.4s ease-out forwards; }
+        
+        .subject-pill {
+            padding: 4px 12px;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .pill-english { background-color: #dbeafe; color: #1e40af; }
+        .pill-math { background-color: #fef3c7; color: #92400e; }
+        .pill-science { background-color: #dcfce7; color: #166534; }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen text-slate-900">
+
+    <header class="bg-white border-b sticky top-0 z-50 shadow-sm">
+        <div class="max-w-4xl mx-auto px-4 h-20 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 bg-indigo-600 rounded-xl flex items-center justify-center text-white shadow-lg shadow-indigo-100">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5s3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="font-black text-xl leading-none">Grade 4 Entrance</h1>
+                    <p class="text-[10px] text-slate-400 uppercase tracking-[0.2em] font-bold mt-1">Full Comprehensive Exam</p>
+                </div>
+            </div>
+            <div id="exam-nav-stats" class="hidden flex items-center gap-6">
+                <div class="text-right">
+                    <p class="text-[10px] font-black text-slate-400 uppercase tracking-tighter">Overall Progress</p>
+                    <p class="font-black text-indigo-600"><span id="curr-q">1</span> / <span id="total-q">105</span></p>
+                </div>
+            </div>
+        </div>
+        <div class="h-1.5 w-full bg-slate-100">
+            <div id="progress-bar" class="h-full bg-indigo-500 transition-all duration-500 rounded-r-full" style="width: 0%"></div>
+        </div>
+    </header>
+
+    <main class="max-w-3xl mx-auto px-4 py-10">
+        
+        <section id="welcome-screen" class="bg-white rounded-[2.5rem] shadow-2xl border border-slate-100 overflow-hidden animate-fade">
+            <div class="p-8 md:p-16 text-center">
+                <div class="inline-block px-4 py-1.5 bg-indigo-50 text-indigo-600 rounded-full text-xs font-black uppercase tracking-widest mb-6">Complete Edition • 105 Questions</div>
+                <h2 class="text-4xl md:text-5xl font-black text-slate-800 mb-6 tracking-tight">Grade 4 Entrance Exam</h2>
+                <p class="text-slate-500 text-lg mb-10 max-w-lg mx-auto leading-relaxed">This exam covers English, Mathematics, and Science based on the full Grade 3 curriculum. Good luck!</p>
+                
+                <div class="max-w-sm mx-auto space-y-5">
+                    <input type="text" id="student-name" placeholder="Student's Full Name" 
+                           class="w-full p-5 bg-slate-50 border-2 border-slate-100 rounded-2xl focus:border-indigo-500 focus:bg-white transition-all outline-none font-bold text-xl text-center">
+                    <button onclick="startExam()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-5 rounded-2xl font-black text-xl shadow-xl shadow-indigo-200 transition-all active:scale-[0.98] flex items-center justify-center gap-3">
+                        <span>Start Examination</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M14 5l7 7m0 0l-7 7m7-7H3" /></svg>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <section id="quiz-screen" class="hidden">
+            <div id="question-card" class="bg-white rounded-[2.5rem] shadow-xl border border-slate-200 p-8 md:p-12 animate-fade">
+                <div class="mb-8">
+                    <div class="flex items-center gap-3 mb-6">
+                        <span id="subject-tag" class="subject-pill"></span>
+                        <span id="category-tag" class="text-[10px] font-black text-slate-400 uppercase tracking-widest"></span>
+                    </div>
+                    
+                    <div id="passage-container" class="hidden mb-8 p-8 bg-blue-50 border-l-8 border-indigo-500 rounded-2xl relative shadow-inner">
+                        <span class="absolute -top-3 left-4 bg-indigo-600 text-white text-[10px] px-2 py-0.5 rounded font-bold uppercase">Reading Material</span>
+                        <p id="passage-text" class="italic text-slate-700 leading-relaxed text-lg"></p>
+                    </div>
+
+                    <h3 id="question-text" class="text-2xl md:text-3xl font-bold text-slate-800 leading-tight"></h3>
+                </div>
+
+                <div id="options-container" class="space-y-4"></div>
+
+                <div id="feedback-area" class="hidden mt-10 p-8 rounded-3xl border-2 flex items-start gap-5 animate-fade">
+                    <div id="feedback-icon" class="mt-1"></div>
+                    <div>
+                        <p id="feedback-status" class="font-black text-xl mb-2"></p>
+                        <p id="explanation-text" class="text-slate-600 text-base leading-relaxed"></p>
+                    </div>
+                </div>
+
+                <div class="mt-12 flex items-center justify-between border-t border-slate-100 pt-10">
+                    <button id="prev-btn" onclick="prevQuestion()" class="px-6 py-3 font-bold text-slate-400 hover:text-indigo-600 transition-colors disabled:opacity-0 flex items-center gap-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" /></svg>
+                        Previous
+                    </button>
+                    <button id="next-btn" onclick="nextStep()" class="bg-slate-900 hover:bg-black text-white px-12 py-5 rounded-2xl font-black transition-all shadow-lg flex items-center gap-3 active:scale-95">
+                        <span id="next-text">Next Question</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd" /></svg>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <section id="results-screen" class="hidden text-center">
+            <div class="bg-white rounded-[3rem] shadow-2xl border border-slate-100 p-10 md:p-16 overflow-hidden relative">
+                <div class="absolute top-0 left-0 w-full h-3 bg-indigo-600"></div>
+                <h2 class="text-4xl font-black text-slate-800 mb-2">Examination Results</h2>
+                <p id="result-name" class="text-xl font-bold text-indigo-600 mb-10 italic"></p>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+                    <div class="p-6 bg-slate-50 rounded-3xl border border-slate-100">
+                        <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">English</p>
+                        <p class="text-3xl font-black text-slate-800"><span id="score-eng">0</span>/30</p>
+                    </div>
+                    <div class="p-6 bg-slate-50 rounded-3xl border border-slate-100">
+                        <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Mathematics</p>
+                        <p class="text-3xl font-black text-slate-800"><span id="score-math">0</span>/35</p>
+                    </div>
+                    <div class="p-6 bg-slate-50 rounded-3xl border border-slate-100">
+                        <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Science</p>
+                        <p class="text-3xl font-black text-slate-800"><span id="score-sci">0</span>/40</p>
+                    </div>
+                </div>
+
+                <div class="mb-12">
+                    <div class="text-6xl font-black text-indigo-600 mb-2"><span id="final-score">0</span><span class="text-2xl text-slate-300">/105</span></div>
+                    <p id="performance-msg" class="text-slate-500 font-bold max-w-md mx-auto"></p>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-5 justify-center">
+                    <button onclick="location.reload()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-10 py-4 rounded-2xl font-black transition-all shadow-xl active:scale-95">Retake Exam</button>
+                    <button onclick="window.print()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-10 py-4 rounded-2xl font-black transition-all active:scale-95">Print Transcript</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const storyText = "The Little Seed: One sunny morning, a tiny seed fell on the soft ground. It was cold at first, but soon the warm sun shone brightly. Rain fell gently to give it water. After many days, a small green shoot came out. It grew taller and taller until it became a beautiful sunflower. The sunflower smiled at the birds and bees that came to visit it every day.";
+
+        const examData = [
+            /* ENGLISH (1-30) */
+            { sub: "English", cat: "PART 1: STORY ELEMENTS", q: "What is the setting of the story?", options: ["In a dark cave", "On soft ground, sunny day", "Under the sea", "Inside a house"], correct: 1, tip: "Setting refers to where and when the story takes place.", passage: storyText },
+            { sub: "English", cat: "PART 1: STORY ELEMENTS", q: "Who or what is the main character in the story?", options: ["The sun", "The rain", "The little seed", "The birds"], correct: 2, tip: "The main character is who the story is mostly about.", passage: storyText },
+            { sub: "English", cat: "PART 1: STORY ELEMENTS", q: "What happened at the end of the story?", options: ["The seed stayed underground forever", "The seed became a beautiful sunflower", "The rain stopped falling", "The sun disappeared"], correct: 1, tip: "The last part of the story shows the result of the growth.", passage: storyText },
+            { sub: "English", cat: "PART 2: PARAGRAPH ELEMENTS", q: "Which sentence best states the main idea or topic of a paragraph?", options: ["Supporting sentence", "Concluding sentence", "Topic sentence", "Detail sentence"], correct: 2, tip: "The topic sentence introduces what the paragraph is about." },
+            { sub: "English", cat: "PART 2: PARAGRAPH ELEMENTS", q: "Which sentence gives extra information, examples, or facts to explain the main idea?", options: ["Supporting detail", "Topic sentence", "Concluding sentence", "Question sentence"], correct: 0, tip: "Supporting details provide facts to support the topic sentence." },
+            { sub: "English", cat: "PART 2: PARAGRAPH ELEMENTS", q: "Which sentence wraps up the paragraph and restates the main idea in different words?", options: ["Supporting detail", "Topic sentence", "Concluding sentence", "Opening sentence"], correct: 2, tip: "Concluding sentences finish the thought." },
+            { sub: "English", cat: "PART 3: REFERENCE TOOLS", q: "Which reference book gives the meaning, spelling, pronunciation and part of speech of a word?", options: ["Thesaurus", "Dictionary", "Newspaper", "Storybook"], correct: 1, tip: "A dictionary defines words." },
+            { sub: "English", cat: "PART 3: REFERENCE TOOLS", q: "Which reference book gives synonyms and antonyms of words?", options: ["Dictionary", "Thesaurus", "Textbook", "Magazine"], correct: 1, tip: "Use a thesaurus to find words with similar meanings." },
+            { sub: "English", cat: "PART 3: REFERENCE TOOLS", q: "Which of the following is an example of an online source?", options: ["Printed encyclopedia", "School library book", "Educational website", "Printed dictionary"], correct: 2, tip: "Online sources are accessed via the internet." },
+            { sub: "English", cat: "PART 4: PLURAL NOUNS", q: "What is the plural form of the word child?", options: ["Childs", "Childes", "Children", "Child"], correct: 2, tip: "'Children' is an irregular plural." },
+            { sub: "English", cat: "PART 4: PLURAL NOUNS", q: "What is the singular form of the word boxes?", options: ["Box", "Boxs", "Boxses", "Boxess"], correct: 0, tip: "The singular form of boxes is box." },
+            { sub: "English", cat: "PART 4: PLURAL NOUNS", q: "Which of the following is the correct plural form of city?", options: ["Citys", "Cities", "City", "Citys"], correct: 1, tip: "For words ending in -y, change 'y' to 'i' and add 'es'." },
+            { sub: "English", cat: "PART 5: COUNT & MASS NOUNS", q: "Which of the following is a Count Noun?", options: ["Rice", "Water", "Chair", "Sugar"], correct: 2, tip: "Count nouns can be counted one by one (1 chair, 2 chairs)." },
+            { sub: "English", cat: "PART 5: COUNT & MASS NOUNS", q: "Which of the following is a Mass Noun?", options: ["Apple", "Sand", "Book", "Pencil"], correct: 1, tip: "Mass nouns are things we don't usually count individually." },
+            { sub: "English", cat: "PART 5: COUNT & MASS NOUNS", q: "Count Nouns can be counted. Which group contains only Count Nouns?", options: ["Milk, juice, oil", "Table, pen, dog", "Gold, air, bread", "Sand, salt, flour"], correct: 1, tip: "Tables, pens, and dogs can all be counted." },
+            { sub: "English", cat: "PART 6: ADJECTIVES", q: "The ________ cat slept on the warm sofa all afternoon.", options: ["Quickly", "Happily", "Fluffy", "Run"], correct: 2, tip: "'Fluffy' describes the appearance of the cat." },
+            { sub: "English", cat: "PART 6: ADJECTIVES", q: "Which word describes a noun?", options: ["Adjective", "Verb", "Adverb", "Pronoun"], correct: 0, tip: "Adjectives are describing words." },
+            { sub: "English", cat: "PART 6: ADJECTIVES", q: "The sky looks ________ today. It might rain later.", options: ["Bright", "Dark", "Fast", "Sweet"], correct: 1, tip: "Dark clouds often mean rain." },
+            { sub: "English", cat: "PART 7: CONTEXT CLUES", q: "The chef prepared a delicious meal; it was very tasty. What does tasty mean?", options: ["Looking ugly", "Having a good taste", "Being very hot", "Being very cold"], correct: 1, tip: "Tasty and delicious mean the same thing." },
+            { sub: "English", cat: "PART 7: CONTEXT CLUES", q: "The boy felt exhausted after running for hours. What does exhausted mean?", options: ["Full of energy", "Very tired", "Very happy", "Very excited"], correct: 1, tip: "Running for hours makes you very tired." },
+            { sub: "English", cat: "PART 8: KINDS OF NOUNS", q: "Maria is a kind and helpful girl. What kind of noun is Maria?", options: ["Common Noun", "Proper Noun", "Collective Noun", "Mass Noun"], correct: 1, tip: "Maria is a specific name, so it is a Proper Noun." },
+            { sub: "English", cat: "PART 8: KINDS OF NOUNS", q: "The class listened carefully to their teacher. What kind of noun is class?", options: ["Common Noun", "Proper Noun", "Collective Noun", "Abstract Noun"], correct: 2, tip: "A 'class' is a group of students." },
+            { sub: "English", cat: "PART 8: KINDS OF NOUNS", q: "We feel happiness when we are with our friends. What kind of noun is happiness?", options: ["Concrete Noun", "Abstract Noun", "Common Noun", "Proper Noun"], correct: 1, tip: "Abstract nouns are feelings or ideas you cannot touch." },
+            { sub: "English", cat: "PART 9: VERB TENSE", q: "Which sentence uses the Simple Present Tense correctly?", options: ["She is eating rice every day.", "She eats rice every day.", "She ate rice every day.", "She will eat rice every day."], correct: 1, tip: "Simple present is used for habits (She eats)." },
+            { sub: "English", cat: "PART 9: VERB TENSE", q: "Which of the following is a present time expression?", options: ["Yesterday", "Tomorrow", "Every morning", "Last week"], correct: 2, tip: "'Every morning' indicates a repeated present action." },
+            { sub: "English", cat: "PART 9: VERB TENSE", q: "I ________ to school by bus every day.", options: ["Go", "Went", "Will go", "Going"], correct: 0, tip: "'I go' is correct for a regular habit." },
+            { sub: "English", cat: "PART 10: PAST TENSE", q: "The girl ________ her homework last night.", options: ["Do", "Does", "Did", "Doing"], correct: 2, tip: "'Did' is the past tense of 'do'." },
+            { sub: "English", cat: "PART 10: PAST TENSE", q: "We ________ to the park yesterday.", options: ["Walk", "Walked", "Walks", "Walking"], correct: 1, tip: "Add -ed to 'walk' to make it past tense." },
+            { sub: "English", cat: "PART 11: ADVERBS", q: "The driver drove the car ________ so that no one got hurt.", options: ["Careful", "Carefully", "Slow", "Fast"], correct: 1, tip: "Adverbs (usually -ly) describe how an action is done." },
+            { sub: "English", cat: "PART 11: ADVERBS", q: "She sings ________; everyone enjoys listening to her.", options: ["Beautiful", "Beautifully", "Quick", "Loud"], correct: 1, tip: "Sings beautifully describes her singing skill." },
+
+            /* MATH (31-65) */
+            { sub: "Math", cat: "PART 1: PLACE VALUE", q: "What is the place value of digit 7 in the number 57,824?", options: ["Ones", "Tens", "Thousands", "Ten Thousands"], correct: 2, tip: "Digits from right: Ones, Tens, Hundreds, Thousands." },
+            { sub: "Math", cat: "PART 1: PLACE VALUE", q: "In the number 92,416, which digit is in the hundreds place?", options: ["9", "2", "4", "1"], correct: 2, tip: "The 3rd digit from the right is the hundreds place." },
+            { sub: "Math", cat: "PART 1: PLACE VALUE", q: "What is the value of digit 3 in 38,509?", options: ["300", "3,000", "30,000", "300,000"], correct: 2, tip: "3 is in the ten thousands place, so its value is 30,000." },
+            { sub: "Math", cat: "PART 1: PLACE VALUE", q: "How do you write 'fifty-two thousand, three hundred eight' in standard form?", options: ["52,380", "52,308", "50,238", "52,038"], correct: 1, tip: "Check the 'three hundred eight' part carefully." },
+            { sub: "Math", cat: "PART 1: PLACE VALUE", q: "What is 15,672 rounded off to the nearest thousand?", options: ["15,000", "15,600", "16,000", "16,700"], correct: 2, tip: "Look at the hundreds (6). Since it is 5 or more, round up." },
+            { sub: "Math", cat: "PART 2: MULTI/DIV", q: "What is the product of 34 and 12?", options: ["388", "408", "418", "428"], correct: 1, tip: "34 x 10 = 340, 34 x 2 = 68. 340 + 68 = 408." },
+            { sub: "Math", cat: "PART 2: MULTI/DIV", q: "Calculate: 125 × 24", options: ["2,500", "2,800", "3,000", "3,200"], correct: 2, tip: "125 x 4 = 500, 125 x 20 = 2500. Total is 3,000." },
+            { sub: "Math", cat: "PART 2: MULTI/DIV", q: "Divide 315 by 5. What is the quotient?", options: ["61", "62", "63", "64"], correct: 2, tip: "300 ÷ 5 = 60, and 15 ÷ 5 = 3." },
+            { sub: "Math", cat: "PART 2: MULTI/DIV", q: "Find the answer to: 864 ÷ 12", options: ["70", "71", "72", "73"], correct: 2, tip: "72 x 12 = 864." },
+            { sub: "Math", cat: "PART 2: MULTI/DIV", q: "There are 25 boxes of apples. Each box contains 18 apples. Total?", options: ["400", "420", "440", "450"], correct: 3, tip: "25 x 18 = 450." },
+            { sub: "Math", cat: "PART 2: MULTI/DIV", q: "A teacher has 320 candies for 16 students. How many each?", options: ["18", "20", "22", "24"], correct: 1, tip: "320 ÷ 16 = 20." },
+            { sub: "Math", cat: "PART 3: FRACTIONS", q: "Which fraction is equivalent to 1/2?", options: ["2/5", "3/6", "2/3", "3/4"], correct: 1, tip: "3 is half of 6." },
+            { sub: "Math", cat: "PART 3: FRACTIONS", q: "Which fraction is equal to 3/4?", options: ["6/8", "4/6", "5/8", "2/4"], correct: 0, tip: "3x2 / 4x2 = 6/8." },
+            { sub: "Math", cat: "PART 3: FRACTIONS", q: "Compare: 2/3 __ 1/3", options: ["<", ">", "=", "None"], correct: 1, tip: "2 parts of 3 is more than 1 part of 3." },
+            { sub: "Math", cat: "PART 3: FRACTIONS", q: "Which fraction is the largest?", options: ["1/4", "2/4", "3/4", "4/4"], correct: 3, tip: "4/4 is one whole, which is the largest." },
+            { sub: "Math", cat: "PART 3: FRACTIONS", q: "Which fraction is smaller than 1/2?", options: ["3/5", "4/7", "2/5", "3/6"], correct: 2, tip: "2.5 is half of 5, so 2/5 is less than half." },
+            { sub: "Math", cat: "PART 4: DECIMALS", q: "How do you write 'three and five tenths' in decimal form?", options: ["3.05", "3.5", "35", "0.35"], correct: 1, tip: "The first digit after the decimal is tenths." },
+            { sub: "Math", cat: "PART 4: DECIMALS", q: "What is the place value of digit 4 in 12.47?", options: ["Ones", "Tens", "Tenths", "Hundredths"], correct: 2, tip: "The 4 is in the tenths place." },
+            { sub: "Math", cat: "PART 4: DECIMALS", q: "Which decimal is the smallest?", options: ["0.8", "0.75", "0.9", "0.68"], correct: 3, tip: "0.68 is lower than 0.75 and 0.8." },
+            { sub: "Math", cat: "PART 4: DECIMALS", q: "Compare: 12.6 __ 12.58", options: ["<", ">", "=", "None"], correct: 1, tip: "12.60 is greater than 12.58." },
+            { sub: "Math", cat: "PART 4: DECIMALS", q: "What is 0.5 equal to in fraction form?", options: ["1/4", "1/2", "3/4", "2/5"], correct: 1, tip: "0.5 is half, or 1/2." },
+            { sub: "Math", cat: "PART 5: GEOMETRY", q: "What kind of angle measures exactly 90 degrees?", options: ["Acute", "Obtuse", "Right", "Straight"], correct: 2, tip: "Right angles form a square corner." },
+            { sub: "Math", cat: "PART 5: GEOMETRY", q: "An angle more than 90 but less than 180 degrees is:", options: ["Acute", "Obtuse", "Right", "Straight"], correct: 1, tip: "Obtuse angles are wide." },
+            { sub: "Math", cat: "PART 5: GEOMETRY", q: "What is the perimeter of a square with side length 7 cm?", options: ["14 cm", "21 cm", "28 cm", "49 cm"], correct: 2, tip: "7 + 7 + 7 + 7 = 28." },
+            { sub: "Math", cat: "PART 5: GEOMETRY", q: "Find area of a rectangle with length 10m and width 5m.", options: ["15 m²", "30 m²", "50 m²", "100 m²"], correct: 2, tip: "Area = Length x Width (10 x 5 = 50)." },
+            { sub: "Math", cat: "PART 5: GEOMETRY", q: "Garden length 12m, width 8m. What is its perimeter?", options: ["20 m", "40 m", "96 m", "80 m"], correct: 1, tip: "2 x (12 + 8) = 40." },
+            { sub: "Math", cat: "PART 6: WORD PROBLEMS", q: "Maria saved ₱150 each week for 8 weeks. Total?", options: ["₱1,000", "₱1,100", "₱1,200", "₱1,300"], correct: 2, tip: "150 x 8 = 1,200." },
+            { sub: "Math", cat: "PART 6: WORD PROBLEMS", q: "480 books placed on 12 shelves. How many per shelf?", options: ["30", "35", "40", "45"], correct: 2, tip: "480 ÷ 12 = 40." },
+            { sub: "Math", cat: "PART 6: WORD PROBLEMS", q: "Lito ate 2/8 and brother ate 3/8. Total part eaten?", options: ["4/8", "5/8", "6/8", "7/8"], correct: 1, tip: "2 + 3 = 5 over the same denominator 8." },
+            { sub: "Math", cat: "PART 6: WORD PROBLEMS", q: "Rope is 15.5m long. 6.2m cut off. Remaining?", options: ["8.3 m", "9.3 m", "10.3 m", "21.7 m"], correct: 1, tip: "15.5 - 6.2 = 9.3." },
+            { sub: "Math", cat: "PART 7: MEASUREMENT", q: "Which unit is best for a heavy truck?", options: ["Grams", "Kilograms", "Milliliters", "Meters"], correct: 1, tip: "Kilograms measure heavy weights." },
+            { sub: "Math", cat: "PART 7: MEASUREMENT", q: "How many centimeters in 3 meters?", options: ["30 cm", "300 cm", "3,000 cm", "30,000 cm"], correct: 1, tip: "1 meter = 100cm." },
+            { sub: "Math", cat: "PART 7: MEASUREMENT", q: "Which is longer: 2 kilometers or 1,500 meters?", options: ["2 kilometers", "1,500 meters", "They are equal", "Cannot compare"], correct: 0, tip: "2km = 2,000m, which is more than 1,500m." },
+            { sub: "Math", cat: "PART 7: MEASUREMENT", q: "How many milliliters in 4 liters?", options: ["40 mL", "400 mL", "4,000 mL", "40,000 mL"], correct: 2, tip: "1 liter = 1,000 mL." },
+            { sub: "Math", cat: "PART 7: MEASUREMENT", q: "Convert 5 kilograms to grams.", options: ["50 g", "500 g", "5,000 g", "50,000 g"], correct: 2, tip: "1 kg = 1,000 grams." },
+
+            /* SCIENCE (66-105) */
+            { sub: "Science", cat: "I. MAJOR ORGANS", q: "Which organ pumps blood throughout the body?", options: ["Brain", "Heart", "Lungs", "Stomach"], correct: 1, tip: "The heart works like a muscular pump." },
+            { sub: "Science", cat: "I. MAJOR ORGANS", q: "It is considered the control center of the body.", options: ["Kidney", "Spinal Cord", "Brain", "Nerves"], correct: 2, tip: "The brain controls everything you do." },
+            { sub: "Science", cat: "I. MAJOR ORGANS", q: "What is the main function of the lungs?", options: ["Digest food", "Filter blood", "Exchange oxygen and CO2", "Pump blood"], correct: 2, tip: "Lungs help us breathe." },
+            { sub: "Science", cat: "I. MAJOR ORGANS", q: "Which organ helps break down food?", options: ["Stomach", "Heart", "Liver", "Kidneys"], correct: 0, tip: "The stomach uses acid to digest food." },
+            { sub: "Science", cat: "I. MAJOR ORGANS", q: "These organs filter waste from blood to form urine.", options: ["Lungs", "Kidneys", "Intestines", "Stomach"], correct: 1, tip: "Kidneys keep our blood clean." },
+            { sub: "Science", cat: "I. MAJOR ORGANS", q: "What protects the inner parts and acts as a covering?", options: ["Bones", "Muscles", "Skin", "Hair"], correct: 2, tip: "Skin is the body's largest organ." },
+            { sub: "Science", cat: "I. MAJOR ORGANS", q: "Which organ allows us to think and feel emotions?", options: ["Heart", "Brain", "Liver", "Pancreas"], correct: 1, tip: "Thinking happens in the brain." },
+            { sub: "Science", cat: "I. MAJOR ORGANS", q: "The bones provide ___ for the body.", options: ["Food", "Support and structure", "Oxygen", "Water"], correct: 1, tip: "The skeleton gives the body its shape." },
+            { sub: "Science", cat: "I. MAJOR ORGANS", q: "Where does the final digestion of food take place?", options: ["Small Intestine", "Large Intestine", "Mouth", "Esophagus"], correct: 0, tip: "Most nutrients are absorbed in the small intestine." },
+            { sub: "Science", cat: "I. MAJOR ORGANS", q: "How do muscles help the body?", options: ["Filtering blood", "Helping the body move", "Breathing air", "Producing blood"], correct: 1, tip: "Muscles pull on bones to make you move." },
+            { sub: "Science", cat: "II. PROPERTIES OF MATTER", q: "Ability of materials to absorb water is called:", options: ["Porosity", "Density", "Solubility", "Elasticity"], correct: 0, tip: "Porous materials have tiny holes." },
+            { sub: "Science", cat: "II. PROPERTIES OF MATTER", q: "Materials that do not allow water to pass through:", options: ["Porous", "Non-porous", "Soft", "Hard"], correct: 1, tip: "Non-porous means 'no holes' for water." },
+            { sub: "Science", cat: "II. PROPERTIES OF MATTER", q: "What property allows metals to be hammered into sheets?", options: ["Flexibility", "Malleability", "Brittleness", "Elasticity"], correct: 1, tip: "Malleability is a common metal property." },
+            { sub: "Science", cat: "II. PROPERTIES OF MATTER", q: "Which of the following is biodegradable?", options: ["Plastic bottle", "Styrofoam", "Rotten fruit", "Glass jar"], correct: 2, tip: "Biodegradable things rot naturally." },
+            { sub: "Science", cat: "II. PROPERTIES OF MATTER", q: "Ability to return to original shape after stretching:", options: ["Hardness", "Elasticity", "Conductivity", "Flammability"], correct: 1, tip: "Rubber bands are elastic." },
+            { sub: "Science", cat: "II. PROPERTIES OF MATTER", q: "Which material is a good conductor of heat?", options: ["Wood", "Plastic", "Metal", "Rubber"], correct: 2, tip: "Metals carry heat quickly." },
+            { sub: "Science", cat: "II. PROPERTIES OF MATTER", q: "What do you call materials that easily break?", options: ["Flexible", "Elastic", "Brittle", "Soft"], correct: 2, tip: "Glass is brittle." },
+            { sub: "Science", cat: "II. PROPERTIES OF MATTER", q: "Which of these objects is porous?", options: ["Sponge", "Plastic plate", "Glass", "Metal spoon"], correct: 0, tip: "A sponge holds a lot of water." },
+            { sub: "Science", cat: "II. PROPERTIES OF MATTER", q: "Ability of a substance to dissolve in another:", options: ["Floating", "Solubility", "Sinking", "Magnetism"], correct: 1, tip: "Sugar has high solubility in water." },
+            { sub: "Science", cat: "II. PROPERTIES OF MATTER", q: "Why do some objects float in water?", options: ["Heavy", "Less dense than water", "Made of stone", "Small"], correct: 1, tip: "Density determines if things sink or float." },
+            { sub: "Science", cat: "III. CHANGES IN SOLIDS", q: "When you cut wood, what changes?", options: ["Size/Shape", "Color/Smell", "Taste/Texture", "Liquid"], correct: 0, tip: "Cutting only changes physical dimensions." },
+            { sub: "Science", cat: "III. CHANGES IN SOLIDS", q: "What happens to chocolate under the sun?", options: ["Hardens", "Melts", "Breaks", "Changes color"], correct: 1, tip: "Heat turns solids into liquids." },
+            { sub: "Science", cat: "III. CHANGES IN SOLIDS", q: "Which action causes a solid to change shape?", options: ["Looking", "Pressing", "Naming", "Covering"], correct: 1, tip: "Pressure changes the form of solids." },
+            { sub: "Science", cat: "III. CHANGES IN SOLIDS", q: "Bending a plastic ruler is a change in:", options: ["Size", "Shape", "State", "Material"], correct: 1, tip: "Bending changes the angle or shape." },
+            { sub: "Science", cat: "III. CHANGES IN SOLIDS", q: "What happens to an ice cube when heated?", options: ["Gas", "Liquid", "Solid", "Disappears"], correct: 1, tip: "Ice melts into water." },
+            { sub: "Science", cat: "III. CHANGES IN SOLIDS", q: "Cutting, tearing, folding are examples of:", options: ["Chemical", "Physical", "Permanent", "Biological"], correct: 1, tip: "It's still the same material, just looks different." },
+            { sub: "Science", cat: "III. CHANGES IN SOLIDS", q: "Hammering a tin can makes it ____.", options: ["Smaller", "Flatter/Wider", "Harder", "Hotter"], correct: 1, tip: "Pressure flattens metal." },
+            { sub: "Science", cat: "III. CHANGES IN SOLIDS", q: "Which returns to original shape after pressing?", options: ["Clay", "Sponge", "Paper", "Wood"], correct: 1, tip: "Sponges are elastic and spring back." },
+            { sub: "Science", cat: "III. CHANGES IN SOLIDS", q: "What change occurs when solids are heated?", options: ["May melt", "May freeze", "Break", "Heavier"], correct: 0, tip: "Heating adds energy and leads to melting." },
+            { sub: "Science", cat: "III. CHANGES IN SOLIDS", q: "When you crumple paper, is a new material formed?", options: ["Yes, looks different", "No, still paper", "Yes, hard", "No, disappears"], correct: 1, tip: "Physical changes don't create new substances." },
+            { sub: "Science", cat: "IV. LIGHT, HEAT, SOUND", q: "Main source of heat and light on Earth?", options: ["Moon", "Stars", "Sun", "Bulb"], correct: 2, tip: "The sun provides life-giving energy." },
+            { sub: "Science", cat: "IV. LIGHT, HEAT, SOUND", q: "Materials that block all light are called:", options: ["Transparent", "Translucent", "Opaque", "Clear"], correct: 2, tip: "Opaque objects create shadows." },
+            { sub: "Science", cat: "IV. LIGHT, HEAT, SOUND", q: "How does sound travel?", options: ["Waves", "Circles", "Straight lines", "No travel"], correct: 0, tip: "Sound travels as vibrations in waves." },
+            { sub: "Science", cat: "IV. LIGHT, HEAT, SOUND", q: "Which is a good conductor of heat?", options: ["Wooden spoon", "Metal spoon", "Plastic spoon", "Paper cup"], correct: 1, tip: "Metal gets hot quickly." },
+            { sub: "Science", cat: "IV. LIGHT, HEAT, SOUND", q: "Glass is an example of what kind of material?", options: ["Opaque", "Transparent", "Reflective", "Dark"], correct: 1, tip: "Light passes through transparent things." },
+            { sub: "Science", cat: "IV. LIGHT, HEAT, SOUND", q: "What is produced when objects vibrate?", options: ["Light", "Heat", "Sound", "Electricity"], correct: 2, tip: "Vibrations create sound waves." },
+            { sub: "Science", cat: "IV. LIGHT, HEAT, SOUND", q: "Heat transfers from ______ to ______.", options: ["Cooler to Hotter", "Hotter to Cooler", "Lighter to Darker", "Bigger to Smaller"], correct: 1, tip: "Heat always flows to cooler areas." },
+            { sub: "Science", cat: "IV. LIGHT, HEAT, SOUND", q: "Which object produces its own light?", options: ["Mirror", "Candle flame", "Book", "Table"], correct: 1, tip: "The flame is a light source." },
+            { sub: "Science", cat: "IV. LIGHT, HEAT, SOUND", q: "Why do we see our reflection in a mirror?", options: ["Light passes", "Light absorbed", "Light reflected", "Hot mirror"], correct: 2, tip: "Reflection is light bouncing off." },
+            { sub: "Science", cat: "IV. LIGHT, HEAT, SOUND", q: "What happens when you touch something hot?", options: ["Heat to object", "Heat to hand", "Nothing", "Cold object"], correct: 1, tip: "Thermal energy enters your skin." }
+        ];
+
+        let currentIdx = 0;
+        let userAnswers = Array(examData.length).fill(null);
+        let studentName = "";
+
+        function startExam() {
+            const nameInput = document.getElementById('student-name');
+            if (!nameInput.value.trim()) {
+                nameInput.classList.add('ring-2', 'ring-red-500');
+                return;
+            }
+            studentName = nameInput.value;
+            document.getElementById('welcome-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+            document.getElementById('exam-nav-stats').classList.remove('hidden');
+            document.getElementById('total-q').innerText = examData.length;
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            const data = examData[currentIdx];
+            const hasAnswered = userAnswers[currentIdx] !== null;
+
+            // Update Headings
+            const subjectTag = document.getElementById('subject-tag');
+            subjectTag.innerText = data.sub;
+            subjectTag.className = `subject-pill pill-${data.sub.toLowerCase()}`;
+            document.getElementById('category-tag').innerText = data.cat;
+            document.getElementById('question-text').innerText = data.q;
+            document.getElementById('curr-q').innerText = currentIdx + 1;
+            
+            // Progress Bar
+            const progress = ((currentIdx + 1) / examData.length) * 100;
+            document.getElementById('progress-bar').style.width = `${progress}%`;
+
+            // Passage
+            const passageBox = document.getElementById('passage-container');
+            if (data.passage) {
+                passageBox.classList.remove('hidden');
+                document.getElementById('passage-text').innerText = data.passage;
+            } else {
+                passageBox.classList.add('hidden');
+            }
+
+            // Options
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+            data.options.forEach((opt, i) => {
+                const btn = document.createElement('div');
+                btn.className = `option-card p-5 border-2 rounded-2xl font-bold flex items-center gap-4 cursor-pointer bg-white transition-all ${hasAnswered ? 'disabled' : ''}`;
+                
+                if (hasAnswered) {
+                    if (i === data.correct) btn.classList.add('correct-ans');
+                    else if (i === userAnswers[currentIdx]) btn.classList.add('incorrect-ans');
+                    else btn.classList.add('opacity-40');
+                }
+
+                btn.innerHTML = `
+                    <span class="w-10 h-10 rounded-xl bg-slate-50 flex items-center justify-center text-sm text-slate-400 border border-slate-100">${String.fromCharCode(65 + i)}</span>
+                    <span class="text-lg">${opt}</span>
+                `;
+                
+                if (!hasAnswered) btn.onclick = () => selectOption(i);
+                container.appendChild(btn);
+            });
+
+            // Feedback
+            const feedback = document.getElementById('feedback-area');
+            if (hasAnswered) {
+                const isCorrect = userAnswers[currentIdx] === data.correct;
+                feedback.classList.remove('hidden');
+                feedback.className = `mt-10 p-8 rounded-[2rem] border-2 flex items-start gap-5 animate-fade ${isCorrect ? 'bg-green-50 border-green-100' : 'bg-red-50 border-red-100'}`;
+                document.getElementById('feedback-status').innerText = isCorrect ? "Great Job!" : "Learning Moment!";
+                document.getElementById('feedback-status').className = `font-black text-xl mb-1 ${isCorrect ? 'text-green-700' : 'text-red-700'}`;
+                document.getElementById('explanation-text').innerHTML = `<strong>Correct Answer: ${data.options[data.correct]}</strong><br><span class="mt-1 block opacity-80">${data.tip}</span>`;
+                document.getElementById('feedback-icon').innerHTML = isCorrect 
+                    ? '<div class="p-3 bg-green-500 rounded-2xl text-white"><svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path></svg></div>'
+                    : '<div class="p-3 bg-red-500 rounded-2xl text-white"><svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"></path></svg></div>';
+            } else {
+                feedback.classList.add('hidden');
+            }
+
+            document.getElementById('prev-btn').disabled = currentIdx === 0;
+            document.getElementById('next-text').innerText = currentIdx === examData.length - 1 ? "Finish Exam" : "Next Question";
+        }
+
+        function selectOption(index) {
+            userAnswers[currentIdx] = index;
+            renderQuestion();
+        }
+
+        function nextStep() {
+            if (userAnswers[currentIdx] === null) {
+                return; // User must select an answer
+            }
+            if (currentIdx < examData.length - 1) {
+                currentIdx++;
+                renderQuestion();
+                window.scrollTo(0, 0);
+            } else {
+                showResults();
+            }
+        }
+
+        function prevQuestion() {
+            if (currentIdx > 0) {
+                currentIdx--;
+                renderQuestion();
+            }
+        }
+
+        function showResults() {
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('exam-nav-stats').classList.add('hidden');
+            document.getElementById('results-screen').classList.remove('hidden');
+            
+            let eng = 0, math = 0, sci = 0;
+            userAnswers.forEach((ans, i) => {
+                if (ans === examData[i].correct) {
+                    if (examData[i].sub === "English") eng++;
+                    if (examData[i].sub === "Math") math++;
+                    if (examData[i].sub === "Science") sci++;
+                }
+            });
+
+            document.getElementById('result-name').innerText = `Certified Result for ${studentName}`;
+            document.getElementById('score-eng').innerText = eng;
+            document.getElementById('score-math').innerText = math;
+            document.getElementById('score-sci').innerText = sci;
+            document.getElementById('final-score').innerText = eng + math + sci;
+
+            const total = eng + math + sci;
+            const pct = (total / 105) * 100;
+            let msg = "";
+            if (pct >= 90) msg = "Exceptional Performance! Ready for advanced Grade 4 curriculum.";
+            else if (pct >= 75) msg = "Great job! Strong foundation across all subjects.";
+            else if (pct >= 50) msg = "Good effort. Reviewing missed items will ensure success in Grade 4.";
+            else msg = "Keep practicing. Focus on the explanation tips provided for each question.";
+            document.getElementById('performance-msg').innerText = msg;
+        }
+    </script>
+</body>
+</html>
